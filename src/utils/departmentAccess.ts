@@ -52,9 +52,14 @@ export const getDepartmentAccessGroup = (user?: User | null): DepartmentAccessGr
   return 'OTHER';
 };
 
-export const canAccessDashboard = (user?: User | null): boolean => {
+export const isFullAccessDepartment = (user?: User | null): boolean => {
   const group = getDepartmentAccessGroup(user);
   return group === 'HR' || group === 'IT';
+};
+
+// Semua user login boleh mengakses Dashboard (HR & IT melihat semua departemen, selain itu difilter per departemen user)
+export const canAccessDashboard = (user?: User | null): boolean => {
+  return Boolean(user);
 };
 
 export const canAccessHrManagement = (user?: User | null): boolean => {
@@ -64,6 +69,16 @@ export const canAccessHrManagement = (user?: User | null): boolean => {
 export const canAccessAdminPages = (user?: User | null): boolean => {
   const group = getDepartmentAccessGroup(user);
   return group === 'HR' || group === 'IT';
+};
+
+export const getUserDepartmentLabel = (user?: User | null): string => {
+  if (!user) return '';
+  const deptObj = typeof user.department === 'object' && user.department !== null ? user.department : null;
+  const name =
+    typeof user.department === 'string'
+      ? user.department
+      : deptObj?.name ?? user.department_info?.name ?? '';
+  return String(name ?? '').trim();
 };
 
 export const getDefaultHomeRoute = (user?: User | null): string => {

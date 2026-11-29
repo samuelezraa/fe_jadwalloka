@@ -20,25 +20,6 @@ interface ScheduleSchemeFormProps {
   onCancel: () => void;
 }
 
-const SK_PATTERN = /^SK\d{3}$/;
-
-const sanitizeSkInput = (rawValue: string): string => {
-  const upper = rawValue.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (!upper) return '';
-
-  if (upper.startsWith('SK')) {
-    const digits = upper.slice(2).replace(/\D/g, '').slice(0, 3);
-    return `SK${digits}`;
-  }
-  if (upper.startsWith('S')) {
-    const digits = upper.slice(1).replace(/\D/g, '').slice(0, 3);
-    return digits ? `SK${digits}` : 'SK';
-  }
-
-  const digits = upper.replace(/\D/g, '').slice(0, 3);
-  return digits ? `SK${digits}` : '';
-};
-
 export const ScheduleSchemeForm: React.FC<ScheduleSchemeFormProps> = ({
   initialData,
   existingList = [],
@@ -156,19 +137,11 @@ export const ScheduleSchemeForm: React.FC<ScheduleSchemeFormProps> = ({
   };
 
   const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const formattedCode = sanitizeSkInput(e.target.value);
-    setValue('code', formattedCode, { shouldValidate: false });
+    const normalizedCode = e.target.value.toUpperCase();
+    setValue('code', normalizedCode, { shouldValidate: false });
     clearErrors('code');
 
-    if (!isEditMode && formattedCode && !SK_PATTERN.test(formattedCode)) {
-      setError('code', {
-        type: 'manual',
-        message: 'Format ID harus SK diikuti 3 angka (contoh: SK001).',
-      });
-      return;
-    }
-
-    if (!isEditMode && formattedCode && isDuplicateCode(formattedCode)) {
+    if (!isEditMode && normalizedCode.trim() && isDuplicateCode(normalizedCode)) {
       setError('code', {
         type: 'manual',
         message: 'ID Skema sudah digunakan. Gunakan ID lain yang belum terdaftar.',
@@ -191,7 +164,7 @@ export const ScheduleSchemeForm: React.FC<ScheduleSchemeFormProps> = ({
   const handleFormSubmit = async (values: ScheduleSchemeFormValues) => {
     clearErrors(['code', 'name']);
 
-    const formattedCode = isEditMode ? values.code.trim().toUpperCase() : sanitizeSkInput(values.code);
+    const formattedCode = values.code.trim().toUpperCase();
     const trimmedName = values.name.trim();
     let hasError = false;
 
@@ -200,12 +173,6 @@ export const ScheduleSchemeForm: React.FC<ScheduleSchemeFormProps> = ({
         setError('code', {
           type: 'manual',
           message: 'ID Skema wajib diisi.',
-        });
-        hasError = true;
-      } else if (!SK_PATTERN.test(formattedCode)) {
-        setError('code', {
-          type: 'manual',
-          message: 'Format ID harus SK diikuti 3 angka (contoh: SK001).',
         });
         hasError = true;
       } else if (isDuplicateCode(formattedCode)) {
@@ -262,12 +229,12 @@ export const ScheduleSchemeForm: React.FC<ScheduleSchemeFormProps> = ({
           label="ID Skema"
           {...codeRegistration}
           disabled={isEditMode}
-          maxLength={5}
+          maxLength={50}
           onChange={(e) => {
             codeRegistration.onChange(e);
             handleCodeChange(e);
           }}
-          placeholder="Contoh: SK001"
+          placeholder="Contoh: SK002"
           error={errors.code?.message}
         />
         {isEditMode && (

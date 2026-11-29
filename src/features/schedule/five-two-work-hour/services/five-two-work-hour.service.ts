@@ -78,7 +78,7 @@ export const fiveTwoWorkHourService = {
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `Jam_Kerja_Skema_5-2_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `Jam_Kerja_Skema_5-2_${new Date().toISOString().slice(0, 10)}.xlsx`);
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -93,17 +93,5 @@ export const fiveTwoWorkHourService = {
     return response.data;
   },
 
-  downloadSample: async () => {
-    const response = await api.get('/schedules/download-sample', {
-      responseType: 'blob',
-    });
-
-    const url = window.URL.createObjectURL(new Blob([response.data]));
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `Sample_Import_Jam_Kerja_Skema_5-2.csv`);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  },
+ 
 };

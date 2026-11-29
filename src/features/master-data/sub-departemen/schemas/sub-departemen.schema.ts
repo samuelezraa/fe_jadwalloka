@@ -5,7 +5,7 @@ export const subDepartemenSchema = z.object({
     .string()
     .trim()
     .min(1, 'ID Sub Departemen wajib diisi')
-    .regex(/^DS\d{3}$/, 'Format ID harus DS diikuti 3 angka (contoh: DS072)'),
+    .max(8, 'ID Sub Departemen maksimal 8 karakter'),
   name: z
     .string()
     .trim()

@@ -10,8 +10,8 @@ export const gradeSchema = z.object({
         .string()
         .min(1, 'ID Grade wajib diisi')
         .regex(
-          /^GR\d{1,4}$/,
-          'Format ID Grade harus GR diikuti 1 sampai 4 digit angka (contoh: GR01 atau GR8888)'
+          /^LV\d{1,4}$/,
+          'Format ID Grade harus LV diikuti 1 sampai 4 digit angka (contoh: LV01 atau LV05)'
         )
     ),
   name: z.string().trim().min(1, 'Nama Grade wajib diisi'),

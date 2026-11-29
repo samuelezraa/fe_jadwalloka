@@ -249,7 +249,7 @@ export const MyScheduleTable: React.FC<MyScheduleTableProps> = ({
         const link = document.createElement('a');
         const safeName = String(item.name || item.id).replace(/[^a-zA-Z0-9_-]/g, '_');
         link.href = url;
-        link.setAttribute('download', `rekap-jadwal-${safeName}-${selectedPeriod}.csv`);
+        link.setAttribute('download', `rekap-jadwal-${safeName}-${selectedPeriod}.xlsx`);
         document.body.appendChild(link);
         link.click();
         link.parentNode?.removeChild(link);

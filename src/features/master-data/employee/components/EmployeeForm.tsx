@@ -120,6 +120,13 @@ const hasCompleteValidPrefix = (value: string): boolean => {
   return /^(08|8|62)\d*$/.test(value);
 };
 
+const formatNipWithDashes = (rawValue: string): string => {
+  const digits = rawValue.replace(/\D/g, '').slice(0, 10);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 6) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}-${digits.slice(2, 6)}-${digits.slice(6)}`;
+};
+
 
   useEffect(() => {
     const resetKey = initialData
@@ -324,17 +331,17 @@ const hasCompleteValidPrefix = (value: string): boolean => {
           control={control}
           render={({ field }) => (
             <FormInput
-              label="ID Karyawan (4 Digit)"
+              label="ID Karyawan (Maks 6 Digit)"
               type="text"
               inputMode="numeric"
               value={field.value || ''}
               onChange={(e) => {
-                const numericValue = e.target.value.replace(/\D/g, '').slice(0, 4);
+                const numericValue = e.target.value.replace(/\D/g, '').slice(0, 6);
                 field.onChange(numericValue);
                 clearErrors('employee_id');
               }}
-              placeholder="Contoh: 1001"
-              maxLength={4}
+              placeholder="Contoh: 1001 atau 123456"
+              maxLength={6}
               error={errors.employee_id?.message}
             />
           )}
@@ -345,21 +352,21 @@ const hasCompleteValidPrefix = (value: string): boolean => {
           control={control}
           render={({ field }) => (
             <FormInput
-              label="NIP (9 Digit)"
+              label="NIP (XX-XXXX-XX)"
               type="text"
               inputMode="numeric"
-              value={field.value || ''}
+              value={formatNipWithDashes(field.value || '')}
               onChange={(e) => {
-                const numericValue = e.target.value.replace(/\D/g, '').slice(0, 9);
-                field.onChange(numericValue);
+                const formatted = formatNipWithDashes(e.target.value);
+                field.onChange(formatted);
                 clearErrors('nip');
               }}
-              placeholder="Contoh: 000001001"
-              maxLength={9}
+              placeholder="Contoh: 12-3456-78"
+              maxLength={12}
               error={errors.nip?.message}
             />
           )}
-        />
+/>
 
         <FormInput
           label="Nama Lengkap"

@@ -13,12 +13,8 @@ export const FiveTwoWorkHourPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
   const [subDeptFilter, setSubDeptFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
 
-
-
-  // Panggil langsung dari hook agar search & relasi departemen diambil dari backend
-const { departemens = [] } = useDepartemen('', 'true');
+  const { departemens = [] } = useDepartemen('', 'true');
   const { subDepartemens = [] } = useSubDepartemen('', '', 'true');
 
   const {
@@ -28,7 +24,7 @@ const { departemens = [] } = useDepartemen('', 'true');
     setPageSize,
     updateSchedule,
     refetch,
-  } = useFiveTwoWorkHour(searchQuery, deptFilter, subDeptFilter, statusFilter);
+  } = useFiveTwoWorkHour(searchQuery, deptFilter, subDeptFilter, 'true');
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<FiveTwoWorkHourEmployee | null>(null);
@@ -48,7 +44,6 @@ const { departemens = [] } = useDepartemen('', 'true');
     variant: 'primary',
   });
 
-  // Auto-close Pop-up Berhasil/Gagal dalam 1.5 detik tanpa perlu tombol OK
   useEffect(() => {
     if (alertConfig.isOpen) {
       const timer = setTimeout(() => {
@@ -58,9 +53,32 @@ const { departemens = [] } = useDepartemen('', 'true');
     }
   }, [alertConfig.isOpen]);
 
-  const handleOpenEdit = (item: FiveTwoWorkHourEmployee) => {
-    setSelectedItem(item);
+  const handleOpenEdit = async (item: FiveTwoWorkHourEmployee) => {
+    const fallbackItem = Array.isArray(schedules)
+      ? schedules.find((sched) => String(sched.id) === String(item.id)) ?? item
+      : item;
+
+    setSelectedItem(fallbackItem);
     setIsDialogOpen(true);
+
+    const targetId = fallbackItem.id ?? fallbackItem.employee_id;
+    if (!targetId) return;
+
+    try {
+      const detail = await fiveTwoWorkHourService.getById(targetId);
+      if (detail) {
+        setSelectedItem({
+          ...fallbackItem,
+          ...detail,
+          schedule_details:
+            Array.isArray(detail.schedule_details) && detail.schedule_details.length > 0
+              ? detail.schedule_details
+              : fallbackItem.schedule_details,
+        });
+      }
+    } catch {
+      // Tetap gunakan fallbackItem jika fetch detail gagal
+    }
   };
 
   const handleSubmitForm = (formData: FiveTwoWorkHourFormValues) => {
@@ -73,31 +91,18 @@ const { departemens = [] } = useDepartemen('', 'true');
   };
 
   const handleExport = async () => {
-      try {
-        await fiveTwoWorkHourService.exportData(undefined, {
-          search: searchQuery,
-          department_id: deptFilter,
-          sub_department_id: subDeptFilter,
-          status: statusFilter,
-        });
-      } catch (err) {
-        setAlertConfig({
-          isOpen: true,
-          title: 'Export Gagal!',
-          description: 'Gagal mengunduh data jam kerja.',
-          variant: 'danger',
-        });
-      }
-    };
-
-  const handleDownloadSample = async () => {
     try {
-      await fiveTwoWorkHourService.downloadSample();
-    } catch (err) {
+      await fiveTwoWorkHourService.exportData(undefined, {
+        search: searchQuery,
+        department_id: deptFilter,
+        sub_department_id: subDeptFilter,
+        status: 'true',
+      });
+    } catch {
       setAlertConfig({
         isOpen: true,
-        title: 'Download Sample Gagal!',
-        description: 'Gagal mengunduh file sample jam kerja.',
+        title: 'Export Gagal!',
+        description: 'Gagal mengunduh data jam kerja.',
         variant: 'danger',
       });
     }
@@ -106,13 +111,13 @@ const { departemens = [] } = useDepartemen('', 'true');
   const handleImportFile = async (file: File) => {
     try {
       await fiveTwoWorkHourService.importData(file);
+      await refetch();
       setAlertConfig({
         isOpen: true,
         title: 'Berhasil Diimpor!',
         description: 'Data jam kerja berhasil diimpor.',
         variant: 'primary',
       });
-      refetch();
     } catch (err: any) {
       throw err;
     }
@@ -163,8 +168,6 @@ const { departemens = [] } = useDepartemen('', 'true');
     }
   };
 
-
-
   return (
     <div className="space-y-6">
       <FiveTwoWorkHourTable
@@ -175,15 +178,12 @@ const { departemens = [] } = useDepartemen('', 'true');
         onEdit={handleOpenEdit}
         onExport={handleExport}
         onImport={handleImportFile}
-        onDownloadSample={handleDownloadSample}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         deptFilter={deptFilter}
         onDeptFilterChange={setDeptFilter}
         subDeptFilter={subDeptFilter}
         onSubDeptFilterChange={setSubDeptFilter}
-        statusFilter={statusFilter}
-        onStatusFilterChange={setStatusFilter}
         departemenList={departemens}
         subDepartemenList={subDepartemens}
       />

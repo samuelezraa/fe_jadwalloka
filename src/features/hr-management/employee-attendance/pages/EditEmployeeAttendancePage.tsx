@@ -300,7 +300,9 @@ export const EditEmployeeAttendancePage: React.FC = () => {
                 </div>
                 <div>
                   <p className="text-[10px] text-gray-500 dark:text-gray-400 font-semibold uppercase">Total Hari</p>
-                  <p className="text-xs font-bold text-gray-900 dark:text-gray-100">{karyawanInfo.totalWorkDays} Hari</p>
+                  <p className="text-xs font-bold text-gray-900 dark:text-gray-100">
+                    {karyawanInfo.totalPeriodDays ?? karyawanInfo.totalWorkDays} Hari
+                  </p>
                 </div>
               </div>
 

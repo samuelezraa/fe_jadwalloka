@@ -111,13 +111,13 @@ export const GradeForm: React.FC<GradeFormProps> = ({
           {...register('code')}
           disabled={isEditMode}
           maxLength={6}
-          placeholder="Contoh: GR001"
+          placeholder="Contoh:LV001"
           error={errors.code?.message}
         />
         <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
           {isEditMode
             ? 'ID Grade tidak dapat diubah.'
-            : 'Format: GR diikuti 1 sampai 4 digit angka (contoh: GR1, GR01, GR8888).'}
+            : 'Format: LV diikuti 1 sampai 4 digit angka (contoh: GR1, LV01, GR8888).'}
         </p>
       </div>
 

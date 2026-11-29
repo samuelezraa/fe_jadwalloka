@@ -12,6 +12,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import {
+  canAccessAdminPages,
   canAccessDashboard,
   canAccessHrManagement,
   getStoredUser,
@@ -32,8 +33,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, isMobileOpen, onC
   const location = useLocation();
   const navigate = useNavigate();
 
-  const user = getStoredUser();
-  const showDashboardAndAdminMenus = canAccessDashboard(user);
+ const user = getStoredUser();
+  const showDashboardMenu = canAccessDashboard(user);
+  const showAdminMenus = canAccessAdminPages(user);
   const isHr = canAccessHrManagement(user);
 
   const isMasterActive = location.pathname.startsWith('/master-data');
@@ -92,8 +94,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, isMobileOpen, onC
             }
           `}</style>
 
-          {/* Dashboard (Hanya untuk HR & IT; departemen lain tidak bisa akses) */}
-          {showDashboardAndAdminMenus && (
+         {/* Dashboard (Boleh diakses semua user login) */}
+          {showDashboardMenu && (
             <NavLink
               to="/dashboard"
               onClick={onCloseMobile}
@@ -114,7 +116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, isMobileOpen, onC
           )}
 
           {/* Master Data Dropdown (Hanya HR & IT) */}
-          {showDashboardAndAdminMenus && (
+          {showAdminMenus && (
             <div className="relative group">
               <div
                 onClick={() => {
@@ -209,7 +211,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, isMobileOpen, onC
           </div>
 
           {/* Laporan Dropdown (Hanya HR & IT) */}
-          {showDashboardAndAdminMenus && (
+          {showAdminMenus && (
             <div className="relative group">
               <div
                 onClick={() => {
@@ -288,7 +290,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, isMobileOpen, onC
           )}
 
           {/* Log History (Hanya HR & IT) */}
-          {showDashboardAndAdminMenus && (
+          {showAdminMenus && (
             <NavLink
               to="/log-history"
               onClick={onCloseMobile}

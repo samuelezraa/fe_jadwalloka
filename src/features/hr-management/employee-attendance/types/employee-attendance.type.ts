@@ -45,10 +45,15 @@ export interface KaryawanAttendanceInfo {
   hoursPerDay: number;       // 👈 jamKerjaPerHari -> hoursPerDay
 }
 
-export interface AttendanceDetailResponse {
-  success: boolean;
-  karyawanInfo: KaryawanAttendanceInfo;
-  jadwalList: DetailKehadiranHarian[];
+export interface KaryawanAttendanceInfo {
+  name: string;
+  nip: string;
+  period: string;
+  dateRange: string;
+  scheme: string;
+  totalPeriodDays?: number;
+  totalWorkDays: number;
+  hoursPerDay: number;
 }
 
 export interface EmployeeAttendanceApiResponse {

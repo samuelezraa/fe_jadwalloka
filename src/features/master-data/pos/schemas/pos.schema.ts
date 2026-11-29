@@ -6,16 +6,8 @@ export const posSchema = z.object({
   code: z
     .string()
     .trim()
-    .transform((val) => val.toUpperCase())
-    .pipe(
-      z
-        .string()
-        .min(1, 'ID POS wajib diisi')
-        .regex(
-          /^POS\d{1,4}$/,
-          'Format ID POS harus POS diikuti 1 sampai 4 digit angka (contoh: POS01 atau POS8888)'
-        )
-    ),
+    .min(1, 'ID POS wajib diisi')
+    .max(20, 'ID POS maksimal 20 karakter'),
   title: z.string().trim().min(1, 'Nama POS wajib diisi'),
   is_active: z.boolean(),
 });

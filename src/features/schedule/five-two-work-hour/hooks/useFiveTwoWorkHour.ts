@@ -78,9 +78,9 @@ const getUserDepartmentFilter = (user: StoredUser | null): {
 
 const deduplicateSchedules = (items: FiveTwoWorkHourEmployee[]): FiveTwoWorkHourEmployee[] => {
   if (!Array.isArray(items)) return [];
-  const seen = new Set<string>();
+  const mapByKey = new Map<string, FiveTwoWorkHourEmployee>();
 
-  return items.filter((item: any) => {
+  items.forEach((item: any) => {
     const empKey =
       item.employee_id_code ||
       item.employee?.employee_id ||
@@ -98,12 +98,16 @@ const deduplicateSchedules = (items: FiveTwoWorkHourEmployee[]): FiveTwoWorkHour
         ? `emp:${String(empKey)}`
         : `row:${fallbackKey}`;
 
-    if (seen.has(uniqueKey)) {
-      return false;
+    const existing: any = mapByKey.get(uniqueKey);
+    const currentDetailsCount = Array.isArray(item.schedule_details) ? item.schedule_details.length : 0;
+    const existingDetailsCount = Array.isArray(existing?.schedule_details) ? existing.schedule_details.length : 0;
+
+    if (!existing || currentDetailsCount > existingDetailsCount) {
+      mapByKey.set(uniqueKey, item);
     }
-    seen.add(uniqueKey);
-    return true;
   });
+
+  return Array.from(mapByKey.values());
 };
 
 const filterByDepartmentIfNeeded = (

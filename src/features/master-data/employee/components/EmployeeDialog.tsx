@@ -89,7 +89,7 @@ export const ImportEmployeeDialog: React.FC<ImportEmployeeDialogProps> = ({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-            Pilih File Spreadsheet (.xlsx / .csv)
+            Pilih File Spreadsheet .xlsx
           </label>
           <div className="border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-emerald-500 rounded-2xl p-6 text-center bg-gray-50/50 dark:bg-gray-800/40 transition-colors cursor-pointer relative">
             <input

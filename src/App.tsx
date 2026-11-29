@@ -72,9 +72,12 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/auth" element={<AuthCallbackPage />} />
 
-          <Route element={<ProtectedPageRoute requireAdminDepartment={false} />}>
+         <Route element={<ProtectedPageRoute requireAdminDepartment={false} />}>
             <Route element={<MainLayout />}>
               <Route path="/" element={<SmartIndexRedirect />} />
+
+              {/* DASHBOARD: BOLEH DIAKSES SEMUA USER LOGIN (DATA DIFILTER PER DEPARTEMEN JIKA BUKAN HR/IT) */}
+              <Route path="/dashboard" element={<DashboardPage />} />
 
               {/* HALAMAN YANG BOLEH DIAKSES SEMUA DEPARTEMEN LOGIN */}
               <Route path="/schedule/five-two-work-hour" element={<FiveTwoWorkHourPage />} />
@@ -82,10 +85,8 @@ export default function App() {
               <Route path="/schedule/input-schedule/edit/:id" element={<EditEmployeeSchedulePage />} />
               <Route path="/schedule/my-schedule" element={<MySchedulePage />} />
 
-              {/* DASHBOARD: HANYA UNTUK HR & IT (DEPARTEMEN LAIN TIDAK BISA AKSES) */}
+              {/* MENU ADMIN: HANYA UNTUK HR & IT */}
               <Route element={<ProtectedPageRoute requireAdminDepartment={true} />}>
-                <Route path="/dashboard" element={<DashboardPage />} />
-
                 {/* MASTER DATA */}
                 <Route path="/master-data/departemen" element={<DepartemenPage />} />
                 <Route path="/master-data/sub-departemen" element={<SubDepartemenPage />} />

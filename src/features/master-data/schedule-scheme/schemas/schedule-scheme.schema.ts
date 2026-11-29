@@ -9,7 +9,7 @@ export const scheduleSchemeSchema = z.object({
       z
         .string()
         .min(1, 'ID Skema wajib diisi')
-        .regex(/^SK\d{3}$/, 'Format ID harus SK diikuti 3 angka (contoh: SK001)')
+        .max(6, 'ID Skema maksimal 6 karakter')
     ),
   name: z.string().trim().min(1, 'Nama Skema wajib diisi'),
   description: z.string().trim().optional(),

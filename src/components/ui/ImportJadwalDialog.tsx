@@ -54,7 +54,7 @@ export const ImportJadwalDialog: React.FC<ImportJadwalDialogProps> = ({
               {selectedFile ? selectedFile.name : 'Pilih file Excel / CSV'}
             </p>
             <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-              Format yang didukung: .xlsx, .xls, .csv
+              Format yang didukung: .xlsx
             </p>
           </div>
 

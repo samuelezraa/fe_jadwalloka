@@ -35,7 +35,7 @@ export const InputSchedulePage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [deptFilter, setDeptFilter] = useState(initialLockedDeptId);
   const [subDeptFilter, setSubDeptFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('true');
 
   const [departemens, setDepartemens] = useState<any[]>([]);
   const [subDepartemens, setSubDepartemens] = useState<any[]>([]);
@@ -141,7 +141,7 @@ export const InputSchedulePage: React.FC = () => {
       const url = window.URL.createObjectURL(new Blob([blob]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `schedule-period-${selectedPeriod}.csv`);
+      link.setAttribute('download', `schedule-period-${selectedPeriod}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.parentNode?.removeChild(link);

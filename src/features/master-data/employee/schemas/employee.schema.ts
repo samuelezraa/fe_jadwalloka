@@ -3,14 +3,18 @@ import { z } from 'zod';
 const PHONE_PREFIX_REGEX = /^(08|8|62)\d*$/;
 
 export const employeesSchema = z.object({
-  employee_id: z
-    .string()
-    .trim()
-    .regex(/^\d{4}$/, 'ID Karyawan wajib diisi tepat 4 digit angka (contoh: 1001)'),
-  nip: z
-    .string()
-    .trim()
-    .regex(/^\d{9}$/, 'NIP wajib diisi tepat 9 digit angka (contoh: 000001001)'),
+ employee_id: z
+  .string()
+  .trim()
+  .regex(/^\d{1,6}$/, 'ID Karyawan maksimal 6 digit angka (contoh: 1001)'),
+ nip: z
+  .string()
+  .trim()
+  .max(12, 'NIP maksimal 12 karakter (format: XX-XXXX-XX)')
+  .regex(
+    /^\d{2}-\d{4}-\d{2}$/,
+    'NIP wajib diisi dengan format XX-XXXX-XX (contoh: 01-2345-67)'
+  ),
   name: z.string().trim().min(1, 'Nama Karyawan wajib diisi'),
   email: z
     .string()

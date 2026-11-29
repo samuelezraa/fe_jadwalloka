@@ -8,7 +8,7 @@ export const api = axios.create({
   },
 });
 
-// Cache ringan di memori untuk request GET (TTL 15 detik)
+// Cache ringan di memori untuk request GET
 const getCache = new Map<string, { data: AxiosResponse; expiry: number }>();
 const CACHE_TTL = 60_000;
 

@@ -149,11 +149,11 @@ export const EmployeePage: React.FC = () => {
         grade_id: gradeFilter,
         status: statusFilter,
       });
-      const blob = new Blob([blobData], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([blobData], { type: 'text/xlsx;charset=utf-8;' });
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `data-karyawan-${new Date().toISOString().split('T')[0]}.csv`);
+      link.setAttribute('download', `data-karyawan-${new Date().toISOString().split('T')[0]}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -169,11 +169,11 @@ export const EmployeePage: React.FC = () => {
     try {
       toast.loading('Mengunduh templat sample...');
       const blobData = await employeeService.downloadSample();
-      const blob = new Blob([blobData], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([blobData], { type: 'text/xlsx;charset=utf-8;' });
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', 'template-import-karyawan.csv');
+      link.setAttribute('download', 'template-import-karyawan.xlsx');
       document.body.appendChild(link);
       link.click();
       link.remove();

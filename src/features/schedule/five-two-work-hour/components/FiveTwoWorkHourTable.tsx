@@ -19,7 +19,7 @@ import {
 } from '../../../../components/ui/ActionButtons';
 import { DataTable } from '../../../../components/ui/data-table';
 import { TableFilterPopover } from '../../../../components/ui/TableFilterPopover';
-import { ImportScheduleDialog } from '../../../../components/ui/ImportScheduleDialog';
+import { FiveTwoWorkImportDialog } from './FiveTwoWorkImportDialog';
 import { FormSelectSearch } from '../../../../components/ui/FormSelectSearch';
 import { Badge } from '../../../../components/ui/badge';
 
@@ -45,8 +45,6 @@ interface FiveTwoWorkHourTableProps {
   onDeptFilterChange: (val: string) => void;
   subDeptFilter: string;
   onSubDeptFilterChange: (val: string) => void;
-  statusFilter: string;
-  onStatusFilterChange: (val: string) => void;
   departemenList?: any[];
   subDepartemenList?: any[];
 }
@@ -74,15 +72,12 @@ export const FiveTwoWorkHourTable: React.FC<FiveTwoWorkHourTableProps> = ({
   onEdit,
   onImport,
   onExport,
-  onDownloadSample,
   searchQuery,
   onSearchChange,
   deptFilter,
   onDeptFilterChange,
   subDeptFilter,
   onSubDeptFilterChange,
-  statusFilter,
-  onStatusFilterChange,
   departemenList = [],
   subDepartemenList = [],
 }) => {
@@ -178,7 +173,9 @@ export const FiveTwoWorkHourTable: React.FC<FiveTwoWorkHourTableProps> = ({
     };
   }, [showFilterDropdown]);
 
-  const isFiltered = Boolean((!isDepartmentLocked && deptFilter) || subDeptFilter || statusFilter);
+const isFiltered = Boolean((!isDepartmentLocked && deptFilter) || subDeptFilter);
+
+
 
   const columns = useMemo<ColumnDef<FiveTwoWorkHourEmployee>[]>(
     () => [
@@ -246,27 +243,7 @@ export const FiveTwoWorkHourTable: React.FC<FiveTwoWorkHourTableProps> = ({
           </span>
         ),
       },
-      {
-        accessorKey: 'is_active',
-        header: 'Status',
-        cell: (info) => {
-          const active = info.getValue() !== false;
-          return (
-            <div className="flex justify-center">
-              <Badge
-                variant="outline"
-                className={
-                  active
-                    ? 'rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 font-semibold px-3'
-                    : 'rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800 font-semibold px-3'
-                }
-              >
-                {active ? 'Aktif' : 'Non Aktif'}
-              </Badge>
-            </div>
-          );
-        },
-      },
+      
       {
         id: 'action',
         header: 'Action',
@@ -357,13 +334,13 @@ export const FiveTwoWorkHourTable: React.FC<FiveTwoWorkHourTableProps> = ({
               isOpen={showFilterDropdown}
               onClose={() => setShowFilterDropdown(false)}
               isFiltered={isFiltered}
-              onReset={() => {
-                if (!isDepartmentLocked) {
-                  onDeptFilterChange('');
-                }
-                onSubDeptFilterChange('');
-                onStatusFilterChange('');
-              }}
+              // 3. Di TableFilterPopover, hapus item dengan key: 'status', dan pada onReset:
+                onReset={() => {
+                  if (!isDepartmentLocked) {
+                    onDeptFilterChange('');
+                  }
+                  onSubDeptFilterChange('');
+                }}
               fields={[
                 {
                   key: 'department',
@@ -452,23 +429,7 @@ export const FiveTwoWorkHourTable: React.FC<FiveTwoWorkHourTableProps> = ({
                     />
                   ),
                 },
-                {
-                  key: 'status',
-                  label: 'Status',
-                  render: () => (
-                    <FormSelectSearch
-                      value={statusFilter}
-                      onChange={(val) => onStatusFilterChange(val)}
-                      placeholder="Semua Status"
-                      showSearch={false}
-                      options={[
-                        { id: '', label: 'Semua Status' },
-                        { id: 'true', label: 'Aktif' },
-                        { id: 'false', label: 'Non Aktif' },
-                      ]}
-                    />
-                  ),
-                },
+                
               ]}
             />
           }
@@ -567,7 +528,7 @@ export const FiveTwoWorkHourTable: React.FC<FiveTwoWorkHourTableProps> = ({
         onExport={onExport || (() => {})}
       />
 
-      <ImportScheduleDialog
+      <FiveTwoWorkImportDialog
         isOpen={isImportOpen}
         onClose={() => setIsImportOpen(false)}
         onImport={async (file) => {
@@ -575,7 +536,6 @@ export const FiveTwoWorkHourTable: React.FC<FiveTwoWorkHourTableProps> = ({
             await onImport(file);
           }
         }}
-        onDownloadSample={onDownloadSample}
       />
     </div>
   );

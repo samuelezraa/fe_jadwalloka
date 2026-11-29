@@ -20,28 +20,11 @@ interface SubDepartemenFormProps {
   onCancel: () => void;
 }
 
-const DS_PATTERN = /^DS\d{3}$/;
+const CODE_PATTERN = /^[A-Z0-9]{1,8}$/;
 
-// Format input agar selalu diawali "DS" dan diikuti maksimal 3 angka (0-9)
-const sanitizeDsInput = (rawValue: string): string => {
-  const upper = rawValue.toUpperCase().replace(/[^A-Z0-9]/g, '');
-
-  if (!upper) return '';
-
-  // Ambil digit setelah "DS" jika diawali DS, atau ambil digit saja lalu awali DS
-  let digits = '';
-  if (upper.startsWith('DS')) {
-    digits = upper.slice(2).replace(/\D/g, '').slice(0, 3);
-    return `DS${digits}`;
-  }
-
-  if (upper.startsWith('D')) {
-    digits = upper.slice(1).replace(/\D/g, '').slice(0, 3);
-    return digits ? `DS${digits}` : 'DS';
-  }
-
-  digits = upper.replace(/\D/g, '').slice(0, 3);
-  return digits ? `DS${digits}` : '';
+// Format input maksimal 8 karakter (huruf kapital & angka, tanpa mewajibkan awalan DS)
+const sanitizeCodeInput = (rawValue: string): string => {
+  return rawValue.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 };
 
 export const SubDepartemenForm: React.FC<SubDepartemenFormProps> = ({
@@ -76,7 +59,6 @@ export const SubDepartemenForm: React.FC<SubDepartemenFormProps> = ({
   const [formDeptOptions, setFormDeptOptions] = useState<Departemen[]>(departemenList);
   const [allSubDepartemen, setAllSubDepartemen] = useState<SubDepartemen[]>(existingList);
 
-  // Sinkronkan data existingList dari props dan ambil daftar lengkap dari service untuk cek duplikat
   useEffect(() => {
     setAllSubDepartemen(existingList);
   }, [existingList]);
@@ -86,7 +68,7 @@ export const SubDepartemenForm: React.FC<SubDepartemenFormProps> = ({
     const loadSubDepartemen = async () => {
       try {
         if (typeof subDepartemenService?.getAll === 'function') {
-         const res = await subDepartemenService.getAll('', '', '', 1, 500);
+          const res = await subDepartemenService.getAll('', '', '', 1, 500);
           if (active && Array.isArray(res?.data)) {
             setAllSubDepartemen((prev) => {
               const merged = [...prev, ...res.data];
@@ -132,7 +114,7 @@ export const SubDepartemenForm: React.FC<SubDepartemenFormProps> = ({
 
       reset({
         department_code: initialData.department_code || (initialData as any).departemen_id || '',
-        code: initialData.code || (initialData as any).id || '',
+        code: sanitizeCodeInput(initialData.code || (initialData as any).id || ''),
         name: initialData.name || (initialData as any).sub_departemen || '',
         is_active: isActiveBoolean,
       });
@@ -173,7 +155,7 @@ export const SubDepartemenForm: React.FC<SubDepartemenFormProps> = ({
 
     return allSubDepartemen.some((item) => {
       const itemId = item.id ? String(item.id) : null;
-      const itemCode = String(item.code || (item as any).id || '')
+      const itemCode = String(item.code || (item as any)?.id || '')
         .trim()
         .toLowerCase();
 
@@ -202,22 +184,22 @@ export const SubDepartemenForm: React.FC<SubDepartemenFormProps> = ({
   };
 
   const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const formatted = sanitizeDsInput(e.target.value);
+    const formatted = sanitizeCodeInput(e.target.value);
     setValue('code', formatted, { shouldValidate: false });
     clearErrors('code');
 
     if (!formatted) {
       setError('code', {
         type: 'manual',
-        message: 'ID Sub Departemen wajib diisi (format DSXXX).',
+        message: 'ID Sub Departemen wajib diisi (maksimal 8 karakter).',
       });
       return;
     }
 
-    if (!DS_PATTERN.test(formatted)) {
+    if (!CODE_PATTERN.test(formatted)) {
       setError('code', {
         type: 'manual',
-        message: 'Format ID harus DS diikuti 3 angka (contoh: DS072).',
+        message: 'ID Sub Departemen maksimal 8 karakter (huruf/angka).',
       });
       return;
     }
@@ -253,7 +235,7 @@ export const SubDepartemenForm: React.FC<SubDepartemenFormProps> = ({
   const handleFormSubmit = async (values: SubDepartemenFormValues) => {
     clearErrors(['code', 'name']);
 
-    const formattedCode = sanitizeDsInput(values.code);
+    const formattedCode = sanitizeCodeInput(values.code);
     const trimmedName = values.name.trim();
     let hasError = false;
 
@@ -263,10 +245,10 @@ export const SubDepartemenForm: React.FC<SubDepartemenFormProps> = ({
         message: 'ID Sub Departemen wajib diisi.',
       });
       hasError = true;
-    } else if (!DS_PATTERN.test(formattedCode)) {
+    } else if (!CODE_PATTERN.test(formattedCode)) {
       setError('code', {
         type: 'manual',
-        message: 'Format ID harus DS diikuti 3 angka (contoh: DS072).',
+        message: 'ID Sub Departemen maksimal 8 karakter (huruf/angka).',
       });
       hasError = true;
     } else if (checkDuplicateCode(formattedCode)) {
@@ -341,18 +323,17 @@ export const SubDepartemenForm: React.FC<SubDepartemenFormProps> = ({
         )}
       />
 
-      {/* Field ID Sub Departemen: Format DSXXX & Wajib Unik (Alert tanpa kotak via prop error) */}
       <div>
         <FormInput
           label="ID Sub Departemen"
           {...codeRegistration}
-          maxLength={5}
+          maxLength={8}
           onChange={(e) => {
             codeRegistration.onChange(e);
             handleCodeChange(e);
           }}
           disabled={isEditMode}
-          placeholder="Contoh: DS072"
+          placeholder="Contoh: SUB001 (maks. 8 karakter)"
           error={errors.code?.message}
         />
         {isEditMode && (
@@ -362,7 +343,6 @@ export const SubDepartemenForm: React.FC<SubDepartemenFormProps> = ({
         )}
       </div>
 
-      {/* Field Nama Sub Departemen: Wajib Unik (Alert tanpa kotak via prop error) */}
       <FormInput
         label="Sub Departemen"
         {...nameRegistration}

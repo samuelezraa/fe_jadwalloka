@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Clock } from 'lucide-react';
 import { fiveTwoWorkHourSchema, type FiveTwoWorkHourFormValues } from '../schemas/five-two-work-hour.schema';
@@ -26,6 +26,16 @@ const DAYS = [
   { key: 'sunday', label: 'Minggu' },
 ] as const;
 
+const DEFAULT_VALUES: FiveTwoWorkHourFormValues = {
+  monday: { status: 'Libur', check_in_time: '00:00:00', check_out_time: '00:00:00' },
+  tuesday: { status: 'Berangkat', check_in_time: '09:00:00', check_out_time: '18:00:00' },
+  wednesday: { status: 'Berangkat', check_in_time: '09:00:00', check_out_time: '18:00:00' },
+  thursday: { status: 'Berangkat', check_in_time: '09:00:00', check_out_time: '18:00:00' },
+  friday: { status: 'Berangkat', check_in_time: '09:00:00', check_out_time: '17:00:00' },
+  saturday: { status: 'Libur', check_in_time: '00:00:00', check_out_time: '00:00:00' },
+  sunday: { status: 'Libur', check_in_time: '00:00:00', check_out_time: '00:00:00' },
+};
+
 export const FiveTwoWorkHourForm: React.FC<FiveTwoWorkHourFormProps> = ({
   initialData,
   onSubmit,
@@ -35,45 +45,53 @@ export const FiveTwoWorkHourForm: React.FC<FiveTwoWorkHourFormProps> = ({
     control,
     handleSubmit,
     reset,
-    watch,
     setValue,
     formState: { isSubmitting },
   } = useForm<FiveTwoWorkHourFormValues>({
     resolver: zodResolver(fiveTwoWorkHourSchema) as any,
-    defaultValues: {
-      monday: { status: 'Libur', check_in_time: '00:00:00', check_out_time: '00:00:00' },
-      tuesday: { status: 'Berangkat', check_in_time: '09:00:00', check_out_time: '18:00:00' },
-      wednesday: { status: 'Berangkat', check_in_time: '09:00:00', check_out_time: '18:00:00' },
-      thursday: { status: 'Berangkat', check_in_time: '09:00:00', check_out_time: '18:00:00' },
-      friday: { status: 'Berangkat', check_in_time: '09:00:00', check_out_time: '17:00:00' },
-      saturday: { status: 'Libur', check_in_time: '00:00:00', check_out_time: '00:00:00' },
-      sunday: { status: 'Libur', check_in_time: '00:00:00', check_out_time: '00:00:00' },
-    },
+    defaultValues: DEFAULT_VALUES,
   });
 
- useEffect(() => {
-    if (initialData) {
-      if (initialData.weekly_schedule) {
-        reset(initialData.weekly_schedule as any);
-        return;
-      }
+  const watchedValues = useWatch({ control });
 
-      if (Array.isArray(initialData.schedule_details) && initialData.schedule_details.length > 0) {
-        const formattedWeekly: Record<string, any> = {};
+  useEffect(() => {
+    if (!initialData) {
+      reset(DEFAULT_VALUES);
+      return;
+    }
 
-        initialData.schedule_details.forEach((detail) => {
-          // Status ditentukan dari field is_active atau flag is_day_off
-          const isLibur = detail.is_day_off === true || detail.is_active === false;
-          
-          formattedWeekly[detail.day_of_week] = {
-            status: isLibur ? 'Libur' : 'Berangkat',
-            check_in_time: detail.check_in_time || '00:00:00',
-            check_out_time: detail.check_out_time || '00:00:00',
-          };
-        });
+    const validDays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+    const nextValues: Record<string, any> = { ...DEFAULT_VALUES };
 
-        reset(formattedWeekly as any);
-      }
+    if (Array.isArray(initialData.schedule_details) && initialData.schedule_details.length > 0) {
+      initialData.schedule_details.forEach((detail: any) => {
+        const dayKey = String(detail.day_of_week || '').trim().toLowerCase();
+        if (!validDays.includes(dayKey as any)) return;
+
+        const checkIn = detail.check_in_time || '00:00:00';
+        const checkOut = detail.check_out_time || '00:00:00';
+        const isLibur =
+          detail.is_day_off === true ||
+          detail.is_active === false ||
+          Number(detail.is_active) === 0 ||
+          (checkIn === '00:00:00' && checkOut === '00:00:00');
+
+        nextValues[dayKey] = {
+          status: isLibur ? 'Libur' : 'Berangkat',
+          check_in_time: isLibur ? '00:00:00' : checkIn,
+          check_out_time: isLibur ? '00:00:00' : checkOut,
+        };
+      });
+
+      reset(nextValues as FiveTwoWorkHourFormValues);
+      return;
+    }
+
+    if (initialData.weekly_schedule) {
+      reset({
+        ...DEFAULT_VALUES,
+        ...(initialData.weekly_schedule as any),
+      });
     }
   }, [initialData, reset]);
 
@@ -90,15 +108,15 @@ export const FiveTwoWorkHourForm: React.FC<FiveTwoWorkHourFormProps> = ({
       {/* Daftar Pengaturan Hari */}
       <div className="space-y-2 pr-1">
         {DAYS.map((day) => {
-          const statusValue = watch(`${day.key}.status`);
+          const statusValue = (watchedValues?.[day.key]?.status as 'Berangkat' | 'Libur') || 'Libur';
           const isBerangkat = statusValue === 'Berangkat';
 
           const toggleStatus = () => {
             const nextStatus = isBerangkat ? 'Libur' : 'Berangkat';
-            setValue(`${day.key}.status`, nextStatus, { shouldValidate: true });
+            setValue(`${day.key}.status`, nextStatus, { shouldValidate: true, shouldDirty: true });
             if (nextStatus === 'Libur') {
-              setValue(`${day.key}.check_in_time`, '00:00:00');
-              setValue(`${day.key}.check_out_time`, '00:00:00');
+              setValue(`${day.key}.check_in_time`, '00:00:00', { shouldDirty: true });
+              setValue(`${day.key}.check_out_time`, '00:00:00', { shouldDirty: true });
             }
           };
 
@@ -118,7 +136,7 @@ export const FiveTwoWorkHourForm: React.FC<FiveTwoWorkHourFormProps> = ({
                 </span>
                 <div className="sm:hidden">
                   <WorkStatusToggleButton
-                    status={statusValue as 'Berangkat' | 'Libur'}
+                    status={statusValue}
                     onToggle={toggleStatus}
                   />
                 </div>
@@ -127,7 +145,7 @@ export const FiveTwoWorkHourForm: React.FC<FiveTwoWorkHourFormProps> = ({
               {/* Status Toggle Button (Desktop) */}
               <div className="hidden sm:flex sm:col-span-4 justify-center">
                 <WorkStatusToggleButton
-                  status={statusValue as 'Berangkat' | 'Libur'}
+                  status={statusValue}
                   onToggle={toggleStatus}
                 />
               </div>

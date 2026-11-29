@@ -38,7 +38,7 @@ export const EmployeePresencePage: React.FC = () => {
       link.href = url;
       link.setAttribute(
         'download',
-        `Laporan_Kehadiran_Karyawan_${new Date().toISOString().slice(0, 10)}.csv`
+        `Laporan_Kehadiran_Karyawan_${new Date().toISOString().slice(0, 10)}.xlsx`
       );
       document.body.appendChild(link);
       link.click();

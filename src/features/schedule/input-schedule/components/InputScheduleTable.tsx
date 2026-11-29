@@ -167,7 +167,7 @@ export const InputScheduleTable: React.FC<InputScheduleTableProps> = ({
     return true;
   };
 
-  const isFiltered = Boolean(deptFilter || subDeptFilter || statusFilter);
+const isFiltered = Boolean(deptFilter || subDeptFilter || (statusFilter !== '' && statusFilter !== 'true'));
 
   const columns = useMemo<ColumnDef<InputSchedulePeriodItem>[]>(
     () => [
@@ -311,10 +311,10 @@ export const InputScheduleTable: React.FC<InputScheduleTableProps> = ({
               isOpen={showFilterDropdown}
               onClose={() => setShowFilterDropdown(false)}
               isFiltered={isFiltered}
-              onReset={() => {
+             onReset={() => {
                 onDeptFilterChange('');
                 onSubDeptFilterChange('');
-                onStatusFilterChange('');
+                onStatusFilterChange('true');
               }}
               fields={[
                 {

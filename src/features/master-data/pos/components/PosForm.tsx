@@ -23,27 +23,8 @@ interface PosFormProps {
   onCancel: () => void;
 }
 
-const POS_CODE_PATTERN = /^POS\d{1,4}$/;
-
 const sanitizePosCodeInput = (rawValue: string): string => {
-  const cleaned = rawValue.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (!cleaned) return '';
-
-  if (cleaned.startsWith('POS')) {
-    const digits = cleaned.slice(3).replace(/\D/g, '').slice(0, 4);
-    return `POS${digits}`;
-  }
-  if (cleaned.startsWith('PO')) {
-    const digits = cleaned.slice(2).replace(/\D/g, '').slice(0, 4);
-    return digits ? `POS${digits}` : 'POS';
-  }
-  if (cleaned.startsWith('P')) {
-    const digits = cleaned.slice(1).replace(/\D/g, '').slice(0, 4);
-    return digits ? `POS${digits}` : 'POS';
-  }
-
-  const digits = cleaned.replace(/\D/g, '').slice(0, 4);
-  return digits ? `POS${digits}` : '';
+  return rawValue.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20);
 };
 
 export const PosForm: React.FC<PosFormProps> = ({
@@ -79,7 +60,6 @@ export const PosForm: React.FC<PosFormProps> = ({
 
   const selectedDepartmentCode = watch('department_code');
 
-  // State untuk Backend Search Debounce pada Form
   const [formDeptSearchQuery, setFormDeptSearchQuery] = useState('');
   const [formDeptOptions, setFormDeptOptions] = useState<Departemen[]>(departemenList);
 
@@ -170,7 +150,7 @@ export const PosForm: React.FC<PosFormProps> = ({
       reset({
         department_code: initialData.department_code || (initialData as any).departemen_id || '',
         sub_department_code: initialData.sub_department_code || (initialData as any).sub_departemen_id || '',
-        code: initialData.code || (initialData as any).id || '',
+        code: sanitizePosCodeInput(initialData.code || (initialData as any).id || ''),
         title: initialData.title || (initialData as any).pos || '',
         is_active: isActiveBoolean,
       });
@@ -295,12 +275,6 @@ export const PosForm: React.FC<PosFormProps> = ({
           message: 'ID POS wajib diisi.',
         });
         hasError = true;
-      } else if (!POS_CODE_PATTERN.test(formattedCode)) {
-        setError('code', {
-          type: 'manual',
-          message: 'Format ID POS harus diawali POS dan diikuti 1 sampai 4 digit angka (contoh: POS01).',
-        });
-        hasError = true;
       } else if (isDuplicateCode(formattedCode)) {
         setError('code', {
           type: 'manual',
@@ -348,7 +322,6 @@ export const PosForm: React.FC<PosFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
-      {/* 1. Select Departemen */}
       <Controller
         name="department_code"
         control={control}
@@ -368,7 +341,6 @@ export const PosForm: React.FC<PosFormProps> = ({
         )}
       />
 
-      {/* 2. Select Sub Departemen (Disabled jika departemen belum dipilih) */}
       <Controller
         name="sub_department_code"
         control={control}
@@ -386,28 +358,26 @@ export const PosForm: React.FC<PosFormProps> = ({
         )}
       />
 
-      {/* 3. Field ID POS */}
       <div>
         <FormInput
           label="ID POS"
           {...codeRegistration}
           disabled={isEditMode}
-          maxLength={7}
+          maxLength={20}
           onChange={(e) => {
             codeRegistration.onChange(e);
             handleCodeChange(e);
           }}
-          placeholder="Contoh: POS01"
+          placeholder="Contoh: POS223"
           error={errors.code?.message}
         />
         <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
           {isEditMode
             ? 'ID POS tidak dapat diubah.'
-            : 'Format: POS diikuti 1 sampai 4 digit angka (contoh: POS1, POS01, POS8888).'}
+            : 'Bebas menggunakan huruf/angka (tidak wajib diawali POS).'}
         </p>
       </div>
 
-      {/* 4. Field Pos */}
       <FormInput
         label="Pos"
         {...titleRegistration}
@@ -419,7 +389,6 @@ export const PosForm: React.FC<PosFormProps> = ({
         error={errors.title?.message}
       />
 
-      {/* 5. Status (Hanya Tampil Pada Form Edit Pos) */}
       {isEditMode && (
         <Controller
           name="is_active"
@@ -441,7 +410,6 @@ export const PosForm: React.FC<PosFormProps> = ({
         />
       )}
 
-      {/* Tombol Aksi */}
       <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
         <CancelButton onClick={onCancel} />
         <SaveButton isLoading={isSubmitting} />

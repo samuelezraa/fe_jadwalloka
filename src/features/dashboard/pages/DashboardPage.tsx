@@ -1,23 +1,30 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDashboard } from '../hooks/useDashboard';
-import { 
-  UserCheck, 
-  Clock, 
-  Stethoscope, 
-  UserX, 
-  LayoutDashboard, 
-  UserMinus, 
-  Users 
+import {
+  UserCheck,
+  Clock,
+  Stethoscope,
+  UserX,
+  LayoutDashboard,
+  UserMinus,
+  Users,
 } from 'lucide-react';
 import { StatCard } from '../../../components/ui/StatCard';
 import { DateRangePicker } from '../../../components/ui/DateRangePicker';
 import { PieChartCard, type PieChartDataItem } from '../../../components/ui/PieChartCard';
+import {
+  canAccessAdminPages,
+  getStoredUser,
+  getUserDepartmentLabel,
+} from '@/utils/departmentAccess';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
+  const user = getStoredUser();
+  const hasFullAccess = canAccessAdminPages(user);
+  const userDeptLabel = getUserDepartmentLabel(user);
 
-  // 🌟 Helper untuk mendapatkan format tanggal hari ini (YYYY-MM-DD)
   const getTodayFormatted = () => {
     const today = new Date();
     const yyyy = today.getFullYear();
@@ -26,18 +33,21 @@ export const DashboardPage: React.FC = () => {
     return `${yyyy}-${mm}-${dd}`;
   };
 
-  // 🌟 Set default state ke tanggal hari ini agar langsung terload saat dibuka
   const [startDate, setStartDate] = useState<string>(getTodayFormatted());
   const [endDate, setEndDate] = useState<string>(getTodayFormatted());
 
-  const { stats, loading } = useDashboard({
+  const { stats } = useDashboard({
     start_date: startDate,
     end_date: endDate,
   });
 
-
-
- 
+  const handleCardNavigate = (targetRoute: string) => {
+    if (hasFullAccess) {
+      navigate(targetRoute);
+    } else {
+      navigate('/schedule/my-schedule');
+    }
+  };
 
   const attendancePieData: PieChartDataItem[] = [
     { name: 'Masuk', value: stats?.present ?? 0, color: '#10b981' },
@@ -63,7 +73,9 @@ export const DashboardPage: React.FC = () => {
               Dashboard Kehadiran
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Ringkasan data kehadiran karyawan berdasarkan periode/tanggal tertentu.
+              {hasFullAccess
+                ? 'Ringkasan data kehadiran karyawan berdasarkan periode/tanggal tertentu.'
+                : `Ringkasan data kehadiran khusus departemen ${userDeptLabel || 'Anda'}.`}
             </p>
           </div>
         </div>
@@ -82,9 +94,8 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {/* KARYAWAN AKTIF -> Ke Master Data Employee */}
-        <div 
-          onClick={() => navigate('/master-data/employee')} 
+        <div
+          onClick={() => handleCardNavigate('/master-data/employee')}
           className="cursor-pointer transition-all hover:scale-[1.03] active:scale-95"
         >
           <StatCard
@@ -96,9 +107,8 @@ export const DashboardPage: React.FC = () => {
           />
         </div>
 
-        {/* NON AKTIF -> Ke Master Data Employee */}
-        <div 
-          onClick={() => navigate('/master-data/employee')} 
+        <div
+          onClick={() => handleCardNavigate('/master-data/employee')}
           className="cursor-pointer transition-all hover:scale-[1.03] active:scale-95"
         >
           <StatCard
@@ -110,9 +120,8 @@ export const DashboardPage: React.FC = () => {
           />
         </div>
 
-        {/* MASUK -> Ke Reports Attendance */}
-        <div 
-          onClick={() => navigate('/reports/attendance')} 
+        <div
+          onClick={() => handleCardNavigate('/reports/attendance')}
           className="cursor-pointer transition-all hover:scale-[1.03] active:scale-95"
         >
           <StatCard
@@ -124,9 +133,8 @@ export const DashboardPage: React.FC = () => {
           />
         </div>
 
-        {/* TERLAMBAT -> Ke Reports Attendance */}
-        <div 
-          onClick={() => navigate('/reports/attendance')} 
+        <div
+          onClick={() => handleCardNavigate('/reports/attendance')}
           className="cursor-pointer transition-all hover:scale-[1.03] active:scale-95"
         >
           <StatCard
@@ -138,9 +146,8 @@ export const DashboardPage: React.FC = () => {
           />
         </div>
 
-        {/* SAKIT -> Ke Reports Attendance */}
-        <div 
-          onClick={() => navigate('/reports/attendance')} 
+        <div
+          onClick={() => handleCardNavigate('/reports/attendance')}
           className="cursor-pointer transition-all hover:scale-[1.03] active:scale-95"
         >
           <StatCard
@@ -152,9 +159,8 @@ export const DashboardPage: React.FC = () => {
           />
         </div>
 
-        {/* ALFA -> Ke Reports Attendance */}
-        <div 
-          onClick={() => navigate('/reports/attendance')} 
+        <div
+          onClick={() => handleCardNavigate('/reports/attendance')}
           className="cursor-pointer transition-all hover:scale-[1.03] active:scale-95"
         >
           <StatCard
