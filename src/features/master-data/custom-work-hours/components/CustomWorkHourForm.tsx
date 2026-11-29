@@ -15,12 +15,14 @@ import { SaveButton, CancelButton } from '@/components/ui/ActionButtons';
 
 interface CustomWorkHourFormProps {
   initialData?: CustomWorkHour | null;
+  serverError?: string | null;
   onSubmit: (data: CustomWorkHourFormValues) => void | Promise<any>;
   onCancel: () => void;
 }
 
 export const CustomWorkHourForm: React.FC<CustomWorkHourFormProps> = ({
   initialData,
+  serverError,
   onSubmit,
   onCancel,
 }) => {
@@ -34,6 +36,8 @@ export const CustomWorkHourForm: React.FC<CustomWorkHourFormProps> = ({
     control,
     reset,
     setValue,
+    setError,
+    clearErrors,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<CustomWorkHourFormValues>({
@@ -151,8 +155,33 @@ export const CustomWorkHourForm: React.FC<CustomWorkHourFormProps> = ({
     }
   }, [initialData, schemeOptions, setValue]);
 
+  // Tampilkan error validasi dari backend (mis. tanggal bersinggungan pada skema yang sama)
+  useEffect(() => {
+    if (serverError) {
+      setError('start_date', { type: 'server', message: serverError });
+    }
+  }, [serverError, setError]);
+
+  const handleFormSubmit = async (data: CustomWorkHourFormValues) => {
+    clearErrors(['start_date', 'end_date']);
+    try {
+      await onSubmit(data);
+    } catch (err: any) {
+      const serverErrors = err?.response?.data?.errors;
+      if (serverErrors?.start_date?.[0]) {
+        setError('start_date', { type: 'server', message: serverErrors.start_date[0] });
+      }
+      if (serverErrors?.end_date?.[0]) {
+        setError('end_date', { type: 'server', message: serverErrors.end_date[0] });
+      }
+      if (!serverErrors?.start_date?.[0] && !serverErrors?.end_date?.[0] && err?.response?.data?.message) {
+        setError('start_date', { type: 'server', message: err.response.data.message });
+      }
+    }
+  };
+
   return (
-    <form onSubmit={handleSubmit((data) => onSubmit(data))} className="space-y-4">
+    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
       {/* 1. Field Periode (Datepicker Range) */}
       <div>
         <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">

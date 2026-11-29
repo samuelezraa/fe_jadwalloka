@@ -50,15 +50,22 @@ export const CustomWorkHourPage: React.FC = () => {
 
   const handleOpenAdd = () => {
     setSelectedItem(null);
+    setPendingFormData(null);
     setIsDialogOpen(true);
   };
 
   const handleOpenEdit = (item: CustomWorkHour) => {
     setSelectedItem(item);
+    setPendingFormData(null);
     setIsDialogOpen(true);
   };
 
-  const handleSubmitForm = (formData: CustomWorkHourFormValues) => {
+  const handleCloseDialog = () => {
+    setIsDialogOpen(false);
+    setPendingFormData(null);
+  };
+
+  const handleSubmitForm = async (formData: CustomWorkHourFormValues) => {
     setPendingFormData(formData);
     setIsConfirmOpen(true);
   };
@@ -70,25 +77,29 @@ export const CustomWorkHourPage: React.FC = () => {
   const handleConfirmSave = async () => {
     if (!pendingFormData) return;
 
-    setIsDialogOpen(false);
+    const dataToSave = pendingFormData;
+    const editingItem = selectedItem;
+
     setIsConfirmOpen(false);
     setIsSubmittingApi(true);
 
     try {
-      if (selectedItem && selectedItem.id) {
-        await editCustomWorkHour(selectedItem.id, pendingFormData);
+      if (editingItem && editingItem.id) {
+        await editCustomWorkHour(editingItem.id, dataToSave);
+        setIsDialogOpen(false);
         setAlertConfig({
           isOpen: true,
           title: 'Berhasil Diperbarui!',
-          description: `Custom jam kerja skema "${pendingFormData.work_scheme}" berhasil diperbarui.`,
+          description: `Custom jam kerja skema "${dataToSave.work_scheme}" berhasil diperbarui.`,
           variant: 'primary',
         });
       } else {
-        await addCustomWorkHour(pendingFormData);
+        await addCustomWorkHour(dataToSave);
+        setIsDialogOpen(false);
         setAlertConfig({
           isOpen: true,
           title: 'Berhasil Ditambahkan!',
-          description: `Custom jam kerja skema "${pendingFormData.work_scheme}" berhasil ditambahkan.`,
+          description: `Custom jam kerja skema "${dataToSave.work_scheme}" berhasil ditambahkan.`,
           variant: 'primary',
         });
       }
@@ -96,14 +107,22 @@ export const CustomWorkHourPage: React.FC = () => {
       setPendingFormData(null);
       setSelectedItem(null);
     } catch (error: any) {
+      const validationMsg =
+        error?.response?.data?.errors?.start_date?.[0] ||
+        error?.response?.data?.errors?.end_date?.[0];
       const errorMessage =
-        error?.response?.data?.message || 'Gagal menyimpan data Custom Jam Kerja. Silakan coba lagi.';
+        validationMsg ||
+        error?.response?.data?.message ||
+        'Gagal menyimpan data Custom Jam Kerja. Silakan coba lagi.';
+
+      setIsDialogOpen(true);
       setAlertConfig({
         isOpen: true,
         title: 'Gagal Menyimpan!',
         description: errorMessage,
         variant: 'danger',
       });
+      throw error;
     } finally {
       setIsSubmittingApi(false);
     }
@@ -136,7 +155,7 @@ export const CustomWorkHourPage: React.FC = () => {
       {/* Modal Dialog Form */}
       <CustomWorkHourDialog
         isOpen={isDialogOpen}
-        onClose={() => setIsDialogOpen(false)}
+        onClose={handleCloseDialog}
         initialData={selectedItem}
         onSubmit={handleSubmitForm}
       />
