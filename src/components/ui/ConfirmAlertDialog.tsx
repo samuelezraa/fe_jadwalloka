@@ -14,9 +14,11 @@ interface ConfirmAlertDialogProps {
   confirmText?: string;
   cancelText?: string;
   showCancelButton?: boolean;
+  showConfirmButton?: boolean;
   variant?: 'danger' | 'warning' | 'primary';
   isLoading?: boolean;
   autoClose?: boolean;
+  
 }
 
 export const ConfirmAlertDialog: React.FC<ConfirmAlertDialogProps> = ({
@@ -28,6 +30,7 @@ export const ConfirmAlertDialog: React.FC<ConfirmAlertDialogProps> = ({
   confirmText = 'Simpan',
   cancelText = 'Batal',
   showCancelButton = true,
+  showConfirmButton = true,
   variant = 'warning',
   autoClose = false,
 }) => {
@@ -68,7 +71,7 @@ export const ConfirmAlertDialog: React.FC<ConfirmAlertDialogProps> = ({
       iconColor: iconColor,
       width: '420px',
       showCancelButton: showCancelButton && cancelText !== '' && !autoClose,
-      showConfirmButton: !autoClose,
+      showConfirmButton: showConfirmButton && !autoClose,
       confirmButtonText: confirmText,
       cancelButtonText: cancelText,
       reverseButtons: true,

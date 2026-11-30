@@ -342,8 +342,7 @@ export const EditEmployeeAttendancePage: React.FC = () => {
         isLoading={isSubmitting}
       />
 
-      {/* Pop-up Hasil Sukses/Gagal (Auto-Close tanpa tombol OK dan teks hitam di Light Mode) */}
-      <ConfirmAlertDialog
+     <ConfirmAlertDialog
         isOpen={alertConfig.isOpen}
         onClose={() => setAlertConfig((prev) => ({ ...prev, isOpen: false }))}
         onConfirm={() => {}}
@@ -351,6 +350,7 @@ export const EditEmployeeAttendancePage: React.FC = () => {
         description={alertConfig.description}
         variant={alertConfig.variant}
         showCancelButton={false}
+        showConfirmButton={false}
         confirmText=""
       />
     </div>
